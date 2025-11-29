@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>My Files</title>
+  <style>
+    body { font-family: Arial, sans-serif; max-width:900px; margin:40px auto; padding:0 20px; }
+    h1 { margin-bottom:10px; }
+    ul { list-style:none; padding:0; }
+    li { padding:8px 10px; border-bottom:1px solid #eee; display:flex; justify-content:space-between; align-items:center; }
+    .meta { color:#666; font-size:0.9rem; }
+    .controls { margin-top:30px; text-align:center; }
+    .btn { padding:10px 18px; border:none; background:#0b76ef; color:white; border-radius:6px; cursor:pointer; text-decoration:none; }
+    .btn.secondary { background:#6c757d; }
+    .empty { color:#888; }
+  </style>
+</head>
+<body>
+  <h1>Files</h1>
+  <p>Below are the files available (PDF / .py / .cpp). Click a filename to download.</p>
+
+  <div id="fileList">
+    <p class="empty">Loading files…</p>
+  </div>
+
+  <div class="controls">
+    <a id="adminBtn" class="btn" href="#" target="_blank">Upload / Delete</a>
+    <p style="margin-top:8px; color:#777; font-size:0.9rem;">
+      Admin area is hosted separately (Replit). Click the button to login and manage files.
+    </p>
+  </div>
+
+<script>
+  // AFTER you deploy the Replit backend, replace this with the Replit URL (no trailing slash), e.g.
+  // const BACKEND = "https://file-manager-backend.yourusername.repl.co";
+  const BACKEND = "REPLACE_WITH_YOUR_REPLIT_URL";
+
+  async function fetchFiles() {
+    const container = document.getElementById('fileList');
+    container.innerHTML = '<p class="empty">Loading files…</p>';
+    try {
+      const res = await fetch(BACKEND + '/api/files');
+      if (!res.ok) throw new Error('Failed to load');
+      const files = await res.json();
+      if (!files.length) {
+        container.innerHTML = '<p class="empty">No files uploaded yet.</p>';
+        return;
+      }
+      const ul = document.createElement('ul');
+      files.forEach(f => {
+        const li = document.createElement('li');
+        const a = document.createElement('a');
+        a.href = BACKEND + '/files/' + encodeURIComponent(f.name);
+        a.target = '_blank';
+        a.textContent = f.name;
+        const meta = document.createElement('span');
+        meta.className = 'meta';
+        meta.textContent = `${f.size_kb} KB • ${f.modified}`;
+        li.appendChild(a);
+        li.appendChild(meta);
+        ul.appendChild(li);
+      });
+      container.innerHTML = '';
+      container.appendChild(ul);
+    } catch (err) {
+      container.innerHTML = '<p class="empty">Unable to fetch files. Check backend URL in script.</p>';
+      console.error(err);
+    }
+  }
+
+  document.getElementById('adminBtn').href = BACKEND + '/login';
+  fetchFiles();
+</script>
+</body>
+</html>
